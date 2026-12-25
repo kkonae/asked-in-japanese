@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { compare, digest, matches, norm, tally, unknown } from './src/lib.mjs';
+import { compare, digest, facts, matches, norm, oldAfter, packTalk, saysColor, tally, unknown } from './src/lib.mjs';
 import { collect, finished } from './src/genrank.mjs';
 
 const json = async (p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
@@ -40,6 +40,18 @@ test('판 비교: 들어온 것과 빠진 것. 이번 판에 묻지 않은 칸�
 
 test('표에 없는데 두 곳 이상이 적은 이름만 알린다', () => {
   assert.deepEqual(unknown(run({ A: ['新商品', 'ローソン', '生茶'], B: ['新 商品', 'ローソン', '一つだけ'] }), small), ['新商品']);
+});
+
+test('포장 얘기: 링크 줄, 낱개 포장, 라벨 없는 병은 세지 않고 표시와 각주는 뗀다', () => {
+  assert.deepEqual(packTalk('- **赤いパッケージ**が目印です。[1] 甘い。\n個包装で便利。\nラベルレス 24本\n[0] [ラベル](https://a.b)'), ['赤いパッケージが目印です。']);
+  assert.deepEqual([saysColor('赤いパッケージ'), saysColor('筒状のパッケージ')], [true, false]);
+});
+
+test('센 숫자: 답 수, 포장 얘기, 색, 모두 답한 상품. 자료가 오래됐는지는 7주로 본다', () => {
+  const r = { questions: { q1: { answers: [{ model: 'A', names: [], pack: ['赤いラベル'] }, { model: 'B', names: [], pack: ['筒状のパッケージ'] }] }, q2: { answers: [{ model: 'A', names: [] }] } } };
+  const f = facts(r, { a: { n: 2, of: 2 }, b: { n: 2, of: 3 } }, ['a', 'b']);
+  assert.deepEqual([f.answers, f.pack.length, f.color, f.all], [3, 2, 1, ['a']]);
+  assert.equal(oldAfter('2026-11-29'), '2027-01-17');
 });
 
 test('받기: 답을 못 준 AI는 빼고, 다른 질문의 답과 없는 판은 건너뛴다', async () => {

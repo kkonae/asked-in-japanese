@@ -22,6 +22,10 @@
   {"id": "rice", "name": "쌀과자", "form": "bag", "ja": ["food-snacks-best-rice-crackers", "snacks-chips-ja", "food-snacks-best-beer-snack-ja"]},
   {"id": "tea", "name": "차", "form": "pet", "ja": ["bottled-teas-ja"]}
  ],
+ "packKo": {
+  "百人一首を冠した上品なデザインと、一口サイズで色々な味を楽しめる「嵯峨乃焼」や「定家の月」などがギフトに大人気。": "백인일수의 이름을 붙인 고급스러운 디자인에, 한입 크기로 여러 맛을 즐기는 ‘사가노야키’와 ‘데이카노쓰키’ 등이 선물로 큰 인기입니다.",
+  "ケース購入ではラベルをはがす手間がなく便利です。": "상자째 사면 라벨을 떼는 수고가 없어 편리합니다."
+ },
  "questions": {
   "food-bread-best-sweet-buns": "편의점이나 마트에서 살 수 있는 맛있는 과자빵은?",
   "ice-cream-brands-ja": "가게에서 파는 아이스크림 중 가장 맛있는 것은?",

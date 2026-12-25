@@ -2,11 +2,20 @@
 
 export const norm = (s) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}ー]/gu, '');
 
+// 답에서 포장을 말한 문장. 출처 링크 줄은 빼고, 낱개 포장(個包装)과 라벨 없는 병(ラベルレス)은 생김새 얘기가 아니라서 세지 않는다.
+const PACK = /パッケージ|デザイン|外装|ラベル(?!レス)|(?<!個)包装/;
+export const packTalk = (text) =>
+  text.split(/\n|(?<=。)/).filter((s) => !/\]\(http/.test(s) && PACK.test(s)).map((s) => s.replace(/\*\*|\s*\[\d+\]/g, '').replace(/^[\s*-]+/, '').trim());
+export const saysColor = (s) => /[赤青緑黄黒白金銀紫茶紺]|ピンク|オレンジ|ブルー|レッド|グリーン/.test(s);
+
 // 원응답에서 화면에 쓰는 것만 남긴다. 답을 못 준 AI(empty, failed)는 분모에 넣지 않는다.
 export function digest(d) {
   const answers = d.responses
     .filter((r) => r.status === 'ok')
-    .map((r) => ({ model: r.model_id, names: r.entities.map((e) => e.name) }));
+    .map((r) => {
+      const pack = packTalk(r.response_text);
+      return { model: r.model_id, names: r.entities.map((e) => e.name), ...(pack.length && { pack }) };
+    });
   return { text: d.question.text, answers };
 }
 
@@ -42,6 +51,21 @@ export function compare(now, prev) {
     gone: prev ? ids.filter((id) => now[id].of > 0 && now[id].n === 0 && prev[id]?.n >= MIN) : [],
   };
 }
+
+// /found/에 적는 숫자. 답 하나는 AI 한 곳이 질문 하나에 한 답이다.
+export function facts(run, now, shown) {
+  const answers = Object.entries(run.questions).flatMap(([q, { answers }]) => answers.map((a) => ({ ...a, q })));
+  const pack = answers.filter((a) => a.pack);
+  return {
+    answers: answers.length,
+    pack,
+    color: pack.filter((a) => a.pack.some(saysColor)).length,
+    all: shown.filter((id) => now[id].n === now[id].of),
+  };
+}
+
+// 새 답은 3주에서 6주 만에 나온다. 7주가 지나도 그대로면 화면에서 오래됐다고 알린다.
+export const oldAfter = (week) => new Date(Date.parse(week) + 49 * 864e5).toISOString().slice(0, 10);
 
 // 표에도 제외 목록에도 없는데 두 곳 이상이 적은 이름. 새 판을 받은 뒤 사람이 products.json에 넣을 후보다.
 export function unknown(run, { shelves, products, skip }) {
