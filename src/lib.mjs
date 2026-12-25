@@ -1,4 +1,4 @@
-// 이름 묶기, 판 비교, 한국어 답 세기. 묶는 규칙은 products.json에 있고 여기서는 그대로 따른다.
+// 이름 묶기, 판 비교. 묶는 규칙은 products.json에 있고 여기서는 그대로 따른다.
 
 export const norm = (s) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}ー]/gu, '');
 
@@ -58,25 +58,3 @@ export function unknown(run, { shelves, products, skip }) {
       }
   return [...seen.values()].filter((x) => x.models.size >= MIN).map((x) => x.name);
 }
-
-// 한국어 답에서 많이 나온 이름. 같은 상품의 다른 표기는 koSame으로 묶고 회사·가게 이름은 koSkip으로 뺀다.
-export function koTop(question, { koSame, koSkip }, max = 3) {
-  const no = koSkip.map(norm);
-  const seen = new Map();
-  for (const a of question.answers)
-    for (const raw of new Set(a.names)) {
-      const n = norm(raw);
-      if (no.includes(n)) continue;
-      const same = Object.entries(koSame).find(([, words]) => words.some((w) => n.includes(norm(w))));
-      const name = same?.[0] ?? raw;
-      const x = seen.get(norm(name)) ?? { name, models: new Set() };
-      x.models.add(a.model);
-      seen.set(norm(name), x);
-    }
-  const all = [...seen.values()].map((x) => ({ name: x.name, n: x.models.size })).sort((a, b) => b.n - a.n);
-  return all.filter((x) => x.n >= MIN).slice(0, max);
-}
-
-// 한국어 답에 이 상품이 나왔는지. koWords가 없는 상품은 표기를 모르니 나오지 않은 것으로 센다.
-export const inKorean = (p, question) =>
-  !p.koWords ? 0 : question.answers.filter((a) => a.names.some((n) => p.koWords.some((w) => norm(n).includes(norm(w))))).length;

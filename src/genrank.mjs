@@ -41,7 +41,7 @@ export async function get(path, { fresh = false, retry = true } = {}) {
   return JSON.parse(text);
 }
 
-// 질문들의 한 판(ja) 또는 한 주(ko) 답을 모은다. 화면에 쓰는 이름만 남기고 답 원문은 남기지 않는다.
+// 질문들의 한 판 답을 모은다. 화면에 쓰는 이름만 남기고 답 원문은 남기지 않는다.
 export async function collect(slugs, language, week, load = get) {
   const out = { week, models: {}, questions: {} };
   for (const slug of slugs) {
@@ -71,21 +71,21 @@ export const finished = (runs, after) =>
     .filter((r) => r.scope === 'national' && r.status === 'completed' && r.questions_total > 500 && r.week_start > after)
     .map((r) => r.week_start))].sort();
 
-// 일본어 답은 한 달에 한 번, 한국어 답은 매주 새로 나온다. /runs에서 끝난 판만 골라 없는 것을 받는다.
+// 일본어 답은 한 달에 한 번 새로 나온다. /runs에서 끝난 판만 골라 없는 것을 받는다.
 async function main() {
   const table = JSON.parse(await readFile(new URL('products.json', ROOT), 'utf8'));
-  for (const language of ['ja', 'ko']) {
+  for (const language of ['ja']) {
     const dir = new URL(`data/${language}/`, ROOT);
     await mkdir(dir, { recursive: true });
     const have = (await readdir(dir)).map((f) => f.slice(0, 10)).sort();
     const { runs } = await get(`/runs?language=${language}`, { fresh: true });
     const weeks = finished(runs, have.at(-1) ?? '');
     const slugs = [...new Set(table.shelves.flatMap((s) => s[language] ?? []))];
-    for (const week of language === 'ko' ? weeks.slice(-1) : weeks) {
+    for (const week of weeks) {
       const out = await collect(slugs, language, week);
       await writeFile(new URL(`${week}.json`, dir), JSON.stringify(out, null, 1) + '\n');
       console.log(`${language} ${week}: 질문 ${Object.keys(out.questions).length}개`);
-      if (language === 'ja') console.log(`표에 없는 이름: ${unknown(out, table).join(', ') || '없음'}`);
+      console.log(`표에 없는 이름: ${unknown(out, table).join(', ') || '없음'}`);
     }
   }
   console.log(`API 호출 ${calls}건`);

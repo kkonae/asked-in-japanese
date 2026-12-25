@@ -1,6 +1,6 @@
 // products.json과 data/로 site/를 만든다. 내용은 모두 HTML에 글로 들어가고, 스크립트는 담기와 보여 주기만 한다.
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { MIN, compare, inKorean, koTop, matches, norm, tally, unknown } from './lib.mjs';
+import { MIN, compare, matches, tally, unknown } from './lib.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const OUT = new URL('site/', ROOT);
@@ -16,7 +16,6 @@ const editions = async (language) => {
 const jaRuns = await editions('ja');
 const run = jaRuns.at(-1);
 const prevRun = jaRuns.length > 1 ? jaRuns[0] : null;
-const ko = (await editions('ko')).at(-1);
 
 const now = tally(run, table);
 const prev = prevRun && tally(prevRun, table);
@@ -68,26 +67,10 @@ const card = (p, root, lazy = true) => `<li class="item">
 <a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<em>이번 판에 새로</em>' : ''}<strong lang="ja">${name(p)}</strong><b class="read">${esc(p.read)}</b><span class="ko">${esc(p.ko)}</span>${count(p.id)}</span></a>
 ${pick(p)}</li>`;
 
-const koNames = (s, max = 3) => koTop(ko.questions[s.ko], table, max);
-const hasKo = (s) => Boolean(s.ko && ko.questions[s.ko]?.answers.length);
-const asked = (q) => `${ja(run.questions[q]?.text ?? '')} ${esc(table.questions[q])}`;
-// 묻는 말에 따라 갈린 답을 나란히. 답 보기 링크는 저마다 자기 칸에 둔다.
 const source = (slugs, when) => slugs.length > 1
-  ? `<dd class="src"><span>GenRank.com, ${when}</span><div>${slugs.map((q, i) => out(qUrl(q), `<u>답 ${i + 1}</u>`)).join(' ')}</div></dd>`
-  : slugs.length ? `<dd class="src">${out(qUrl(slugs[0]), `<span>GenRank.com</span> <u>${when} 답 보기</u>`)}</dd>` : '';
-const koSource = (s) => source([s.ko], `${day(ko.week)} 주`);
+  ? `<p class="src"><span>GenRank.com, ${when}</span> ${slugs.map((q, i) => out(qUrl(q), `<u>답 ${i + 1}</u>`)).join(' ')}</p>`
+  : slugs.length ? `<p class="src">${out(qUrl(slugs[0]), `GenRank.com <u>${when} 답 보기</u>`)}</p>` : '';
 const jaSource = (qs) => source(qs.filter((q) => run.questions[q]), `${day(run.week)} 판`);
-const versus = (s) => `<dl class="versus"><div>${hasKo(s)
-  ? `<dt>한국어로 물으면</dt>${koNames(s).map((x) => `<dd>${esc(x.name)}</dd>`).join('')}${koSource(s)}`
-  : `<dt>일본어로 물은 말</dt><dd class="q">${asked(s.ja[0])}</dd>`}</div><div><dt>일본어로 물으면</dt>${s.items.slice(0, 3).map((p) => `<dd>${ja(shortName(p))}</dd>`).join('')}${jaSource(s.ja)}</div></dl>`;
-// 한국 상품이 일본어 답에 나온 경우. 겹치는 것도 숨기지 않는다.
-function koreanInJapanese(s) {
-  const answers = s.ja.flatMap((q) => run.questions[q]?.answers ?? []);
-  return Object.entries(table.koInJa)
-    .map(([name, words]) => ({ name, n: new Set(answers.filter((a) => a.names.some((x) => words.some((w) => norm(x).includes(norm(w))))).map((a) => a.model)).size }))
-    .filter((x) => x.n && hasKo(s) && koNames(s, 99).some((k) => norm(k.name).includes(norm(x.name)) || norm(x.name).includes(norm(k.name))));
-}
-
 function page({ path, title: own, description, body }) {
   const title = path ? `${own} | ${NAME}` : `${NAME} | ${own}`;
   const url = new URL(path, SITE).href;
@@ -114,7 +97,7 @@ function page({ path, title: own, description, body }) {
 ${body}
 <footer><div>
 <p>일본어로 물었을 때 AI가 답한 상품이에요. 가격표의 숫자는 그 상품을 답한 AI 수예요. 많이 팔리는 차례나 그 가게에 있는지는 알 수 없어요. 알레르기와 성분은 포장 뒷면을 꼭 확인하세요.</p>
-<p>일본어 답은 ${full(run.week)} 판, 한국어 답은 ${full(ko.week)} 주. 일본어 답은 한 달에 한 번, 한국어 답은 매주 새로 나와요. 한글 읽기와 풀이, 옮김은 여기서 붙였어요.</p>
+<p>${full(run.week)} 판의 답이에요. 답은 한 달에 한 번 새로 나와요. 한글 읽기와 풀이, 옮김은 여기서 붙였어요.</p>
 <p>포장 사진은 제조사 공식 페이지에서 가져왔고, 포장은 바뀔 수 있어요.${shelves.some((s) => s.items.some((p) => !p.img)) ? ' 사진이 없는 상품은 글자로 꾸몄어요.' : ''}</p>
 <p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>
 </div></footer>
@@ -161,7 +144,7 @@ ${odd.length ? `<h3>아직 읽기를 못 붙인 이름</h3><ul>${odd.map((n) => 
 <p class="hint">일본어로 물었을 때 AI가 답한 ${shown.length}개예요. 진열대에서 같은 포장을 찾아보세요.</p></div></header>
 ${aisles('')}
 <main>
-${shelves.map((s, n) => `<section class="shelf" id="${s.id}"><div class="sign"><h2><a href="shelf/${s.id}/">${esc(s.name)}</a></h2>${versus(s)}</div>
+${shelves.map((s, n) => `<section class="shelf" id="${s.id}"><div class="sign"><h2><a href="shelf/${s.id}/">${esc(s.name)}</a></h2>${jaSource(s.ja)}</div>
 <ul class="row">${s.items.map((p, i) => card(p, '', n > 0 || i > 2)).join('\n')}</ul></section>`).join('\n')}
 ${change}
 </main>`,
@@ -170,22 +153,16 @@ ${change}
 
 // 칸별 쪽
 for (const s of shelves) {
-  const also = koreanInJapanese(s);
-  const both = hasKo(s) ? s.items.filter((p) => inKorean(p, ko.questions[s.ko])) : [];
   await write(`shelf/${s.id}/`, page({
     path: `shelf/${s.id}/`, title: `일본 ${s.name}, AI가 답한 ${s.items.length}개`,
     description: `${s.items.slice(0, 4).map((p) => `${jaName(p)}(${p.read})`).join(', ')} 등 AI 두 곳 이상이 답한 일본 ${s.name}의 포장 글자, 한글 읽기, 풀이.`,
     body: `${crumb('../../')}<header class="top"><h1>${esc(s.name)}</h1></header>
 ${aisles('../../', s.id)}
 <main>
-<section class="shelf open"><div class="sign">${versus(s)}</div>
+<section class="shelf open">
 <ul class="row">${s.items.map((p, i) => card(p, '../../', i > 2)).join('\n')}</ul></section>
 <section class="text"><h2>무엇을 물었나</h2>
-${hasKo(s) ? `<h3>한국어</h3><p class="q">${esc(ko.questions[s.ko].text)}</p><p class="small">${full(ko.week)} 주, 답한 AI ${ko.questions[s.ko].answers.length}곳</p>
-<p>여러 AI가 꼽은 것: ${koNames(s, 8).map((x) => `${esc(x.name)} ${x.n}곳`).join(', ')}</p>` : '<p>같은 뜻으로 물은 한국어 질문은 없어요.</p>'}
-<h3>일본어</h3>${s.ja.filter((q) => run.questions[q]).map((q) => `<p class="q"><a href="../../q/${q}/">${ja(run.questions[q].text)}</a> ${esc(table.questions[q])}</p><p class="small">${full(run.week)} 판, 답한 AI ${run.questions[q].answers.length}곳</p>`).join('\n')}
-${both.length ? `<p>양쪽에 다 나온 것: ${both.map((p) => `${ja(p.ja)}(한국어 답 ${inKorean(p, ko.questions[s.ko])}곳, 일본어 답 ${now[p.id].n}곳)`).join(', ')}</p>` : ''}
-${also.length ? `<p>한국에서 익숙한 ${also.map((x) => `${esc(x.name)}(${x.n}곳)`).join(', ')}도 일본어 답에 있었어요. 한국에서 살 수 있어 진열하지 않았어요.</p>` : ''}</section>
+${s.ja.filter((q) => run.questions[q]).map((q) => `<p class="q"><a href="../../q/${q}/">${ja(run.questions[q].text)}</a> ${esc(table.questions[q])}</p><p class="small">${full(run.week)} 판, 답한 AI ${run.questions[q].answers.length}곳</p>`).join('\n')}</section>
 </main>`,
   }));
 }
@@ -213,7 +190,6 @@ for (const s of shelves) {
   const all = table.products.filter((p) => p.shelf === s.id && (p.quote || shown.includes(p.id)));
   for (const p of all) {
     const t = now[p.id];
-    const k = hasKo(s) ? inKorean(p, ko.questions[s.ko]) : 0;
     const cite = p.quote?.cite;
     const q = p.quote?.q ?? s.ja[0];
     await write(`p/${p.id}/`, page({
@@ -233,9 +209,7 @@ ${p.quote ? `<h2>AI가 한 말</h2>
 <p class="tr">${mixed(p.quote.ko)}</p>
 <p class="small">${esc(modelName(p.quote.model))}, ${full(p.quote.week)} 판. ${cite ? `이 답에 달린 링크: ${out(cite, esc(host(cite)))}` : '이 답에 달린 링크에서는 이 상품 이름을 찾지 못했어요.'}</p></div>` : ''}
 <h2>무엇을 물었나</h2>
-<dl class="versus"><div><dt>한국어로 물으면</dt>${hasKo(s) ? `<dd class="q">“${esc(ko.questions[s.ko].text)}”</dd>${koNames(s).map((x) => `<dd>${esc(x.name)} ${x.n}곳</dd>`).join('')}
-<dd class="q">${k ? `이 상품도 AI ${ko.questions[s.ko].answers.length}곳 중 ${k}곳의 답에 있었어요.` : '이 상품은 없었어요.'}</dd>${koSource(s)}` : '<dd class="q">같은 뜻으로 물은 한국어 질문이 없어 견주지 못했어요.</dd>'}</div>
-<div><dt>일본어로 물으면</dt><dd class="q"><a href="../../q/${q}/">${ja(run.questions[q]?.text ?? '')}</a> ${esc(table.questions[q])}</dd><dd>${ja(shortName(p))} ${t.n}곳</dd>${jaSource([q])}</div></dl>
+<p class="q"><a href="../../q/${q}/">${ja(run.questions[q]?.text ?? '')}</a> ${esc(table.questions[q])}</p>${jaSource([q])}
 ${t.n ? `<h2>AI마다 적은 이름</h2>
 <ul class="names">${Object.entries(t.by).map(([m, names]) => `<li><span>${esc(modelName(m))}</span><span>${names.map(ja).join('<br>')}</span></li>`).join('')}</ul>` : ''}
 <p class="small">상품 이름은 ${out(p.official, `${esc(p.maker)} 공식 페이지`)}에서 확인했어요(${full(table.officialChecked)}).</p>
@@ -246,6 +220,5 @@ ${t.n ? `<h2>AI마다 적은 이름</h2>
 
 await writeFile(new URL('sitemap.xml', OUT), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${esc(new URL(p, SITE).href)}</loc></url>`).join('\n')}\n</urlset>\n`);
 await writeFile(new URL('robots.txt', OUT), `User-agent: *\nAllow: /\n\nSitemap: ${new URL('sitemap.xml', SITE).href}\n`);
-const paired = shelves.filter(hasKo);
-console.log(`쪽 ${pages.length}개. 상품 ${shown.length}개, 새로 ${fresh.length}, 빠짐 ${gone.length}, 한국어 답과 겹침 ${paired.flatMap((s) => s.items.filter((p) => inKorean(p, ko.questions[s.ko]))).length}`);
-console.log(`일본어 질문 ${Object.keys(run.questions).length}개 답 ${Object.values(run.questions).reduce((n, q) => n + q.answers.length, 0)}개, 한국어 질문 ${paired.length}개 답 ${paired.reduce((n, s) => n + ko.questions[s.ko].answers.length, 0)}개`);
+console.log(`쪽 ${pages.length}개. 상품 ${shown.length}개, 새로 ${fresh.length}, 빠짐 ${gone.length}`);
+console.log(`질문 ${Object.keys(run.questions).length}개 답 ${Object.values(run.questions).reduce((n, q) => n + q.answers.length, 0)}개`);

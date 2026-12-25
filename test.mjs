@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { compare, digest, inKorean, koTop, matches, norm, tally, unknown } from './src/lib.mjs';
+import { compare, digest, matches, norm, tally, unknown } from './src/lib.mjs';
 import { collect, finished } from './src/genrank.mjs';
 
 const json = async (p) => JSON.parse(await readFile(new URL(p, import.meta.url), 'utf8'));
@@ -40,13 +40,6 @@ test('판 비교: 들어온 것과 빠진 것. 이번 판에 묻지 않은 칸�
 
 test('표에 없는데 두 곳 이상이 적은 이름만 알린다', () => {
   assert.deepEqual(unknown(run({ A: ['新商品', 'ローソン', '生茶'], B: ['新 商品', 'ローソン', '一つだけ'] }), small), ['新商品']);
-});
-
-test('한국어 답: 다른 표기를 묶고 회사 이름을 뺀다', () => {
-  const q = { answers: [{ names: ['하겐다즈 바닐라', '빙그레'] }, { names: ['Häagen-Dazs', '메로나', '빙그레'] }, { names: ['메로나'] }].map((a, i) => ({ ...a, model: i })) };
-  const t = { koSame: { 하겐다즈: ['하겐다즈', 'Häagen-Dazs'] }, koSkip: ['빙그레'] };
-  assert.deepEqual(koTop(q, t), [{ name: '하겐다즈', n: 2 }, { name: '메로나', n: 2 }]);
-  assert.equal(inKorean({ koWords: ['하겐다즈', 'Häagen-Dazs'] }, q), 2);
 });
 
 test('받기: 답을 못 준 AI는 빼고, 다른 질문의 답과 없는 판은 건너뛴다', async () => {
