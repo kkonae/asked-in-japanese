@@ -65,7 +65,8 @@ button{font:inherit;font-weight:700;color:inherit;border:2px solid var(--ink);bo
 .tag small{display:inline-block;font-size:.75rem;line-height:1.3;font-weight:700;word-break:normal}
 .tag .read{margin-top:6px;font-size:.84375rem;letter-spacing:-.06em}
 .tag .ko{font-size:.8125rem;letter-spacing:-.02em;color:var(--soft)}
-.tag em{margin-bottom:4px;padding:0 6px;font-weight:700;font-size:.8125rem;background:var(--red);color:#fff}
+.tag em,.moves em{padding:0 7px;border-radius:4px;font-weight:900;font-size:.75rem;line-height:1.7;letter-spacing:.03em;background:var(--red);color:#fff}
+.tag em{margin-bottom:6px}
 .n{margin-top:auto;font-size:.75rem;line-height:1.2;color:var(--soft)}
 .n b{color:var(--red);font-size:1.75rem;line-height:1;font-weight:900;letter-spacing:-.02em}
 .n i{font-size:.875rem;letter-spacing:0}
@@ -116,9 +117,13 @@ h1:lang(ja),a :lang(ja),.q :lang(ja){word-break:normal}
 .names li>span:first-child{color:var(--soft)}
 .names li>span+span{flex:1;min-width:0;font-weight:700}
 .change{padding-bottom:28px}
-.change li{padding:2px 0}
-.change li a{display:inline-block;min-width:44px;line-height:44px;font-weight:700}
-.change li a+span{margin-left:4px}
+.moves{margin-top:10px;border-top:1px solid var(--line);max-width:42em}
+.moves li{display:flex;flex-wrap:wrap;align-items:center;min-height:48px;padding:2px 0;border-bottom:1px solid var(--line)}
+.moves em{flex:none;min-width:3.6em;margin-right:10px;text-align:center}
+.moves .out{background:var(--rail)}
+.moves a,.moves b{display:inline-block;min-width:44px;margin-right:8px;font-weight:700;line-height:44px}
+.moves span{font-size:.875rem;color:var(--soft)}
+.change .small{margin-top:8px}
 
 /* 상품 한 개 */
 .one .pack{margin:20px auto 0;font-size:17px}
@@ -168,7 +173,7 @@ footer p{max-width:50em;margin:0 0 8px}
 #sheet .name span{display:block}
 #sheet .kind{margin-top:10px;font-size:1.75rem;line-height:1.3;font-weight:700;word-break:normal}
 #sheet .q{margin-top:24px;font-size:1.875rem;line-height:1.4;font-weight:700}
-#sheet .me{margin-top:20px;font-size:.875rem;color:var(--soft)}
+#sheet .rd{margin-top:6px;font-size:1.0625rem;line-height:1.4;font-weight:700;color:var(--soft)}
 #sheet h2{font-size:1.5rem;line-height:1.3;letter-spacing:-.03em;font-weight:900}
 #sheet ul{margin-top:12px;margin-bottom:14px;border-top:2px solid var(--ink)}
 #sheet li{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}

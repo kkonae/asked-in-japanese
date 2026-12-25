@@ -34,7 +34,6 @@ const day = (iso) => `${+iso.slice(5, 7)}월 ${+iso.slice(8)}일`;
 const full = (iso) => `${iso.slice(0, 4)}년 ${day(iso)}`;
 const qUrl = (slug) => `https://www.genrank.com/ko-kr/q/${encodeURIComponent(slug)}#model-answers`;
 const out = (url, html) => `<a href="${esc(url)}" rel="noopener">${html}</a>`;
-const host = (url) => new URL(url).hostname.replace(/^www\./, '');
 const modelName = (id) => run.models[id] ?? prevRun?.models[id] ?? id;
 const jaName = (p) => (p.sub ? `${p.ja} ${p.sub}` : p.ja);
 const kanaKo = /[぀-ヿ一-鿿][぀-ヿ一-鿿～]*/g;
@@ -64,13 +63,13 @@ const count = (id) => `<span class="n">AI ${now[id].of}곳 중 <b>${now[id].n}<i
 // 이름은 뜻이 끊기는 곳(lines)에서만 줄이 바뀐다
 const name = (p) => `${(p.lines ?? [p.ja]).map((l, i, all) => `<span>${esc(l)}</span>${i + 1 === all.length ? '' : p.ja.includes(`${l} ${all[i + 1]}`) ? ' ' : '<wbr>'}`).join('')}${p.sub ? ` <small>${esc(p.sub)}</small>` : ''}`;
 const card = (p, root, lazy = true) => `<li class="item">
-<a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<em>이번 판에 새로</em>' : ''}<strong lang="ja">${name(p)}</strong><b class="read">${esc(p.read)}</b><span class="ko">${esc(p.ko)}</span>${count(p.id)}</span></a>
+<a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<em>NEW!</em>' : ''}<strong lang="ja">${name(p)}</strong><b class="read">${esc(p.read)}</b><span class="ko">${esc(p.ko)}</span>${count(p.id)}</span></a>
 ${pick(p)}</li>`;
 
-const source = (slugs, when) => slugs.length > 1
-  ? `<p class="src"><span>GenRank.com, ${when}</span> ${slugs.map((q, i) => out(qUrl(q), `<u>답 ${i + 1}</u>`)).join(' ')}</p>`
-  : slugs.length ? `<p class="src">${out(qUrl(slugs[0]), `GenRank.com <u>${when} 답 보기</u>`)}</p>` : '';
-const jaSource = (qs) => source(qs.filter((q) => run.questions[q]), `${day(run.week)} 판`);
+const jaSource = (qs) => {
+  const q = qs.find((x) => run.questions[x]); // 질문이 둘인 칸도 링크는 하나. 둘째 질문은 칸 페이지에 있다.
+  return q ? `<p class="src">출처: ${out(qUrl(q), '<u>GenRank.com</u>')}</p>` : '';
+};
 function page({ path, title: own, description, body }) {
   const title = path ? `${own} | ${NAME}` : `${NAME} | ${own}`;
   const url = new URL(path, SITE).href;
@@ -97,7 +96,7 @@ function page({ path, title: own, description, body }) {
 ${body}
 <footer><div>
 <p>일본어로 물었을 때 AI가 답한 상품이에요. 가격표의 숫자는 그 상품을 답한 AI 수예요. 많이 팔리는 차례나 그 가게에 있는지는 알 수 없어요. 알레르기와 성분은 포장 뒷면을 꼭 확인하세요.</p>
-<p>${full(run.week)} 판의 답이에요. 답은 한 달에 한 번 새로 나와요. 한글 읽기와 풀이, 옮김은 여기서 붙였어요.</p>
+<p>${full(run.week)}에 AI가 한 답이에요. 한 달에 한 번 새로 나와요. 한글 읽기와 풀이, 옮김은 여기서 붙였어요.</p>
 <p>포장 사진은 제조사 공식 페이지에서 가져왔고, 포장은 바뀔 수 있어요.${shelves.some((s) => s.items.some((p) => !p.img)) ? ' 사진이 없는 상품은 글자로 꾸몄어요.' : ''}</p>
 <p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>
 </div></footer>
@@ -131,10 +130,10 @@ const aisles = (root, on) => `<nav class="aisles" aria-label="진열 칸"><div>$
   const lost = gone.map((id) => byId[id]);
   const odd = unknown(run, table);
   const change = prev
-    ? `<section class="change"><h2>지난 판과 달라진 것</h2>
-<p>${day(prevRun.week)} 판은 AI ${Object.keys(prevRun.models).length}곳, ${day(run.week)} 판은 ${Object.keys(run.models).length}곳에 물은 답이에요.</p>
-${fresh.length ? `<h3>새로 들어왔어요</h3><ul>${fresh.map((id) => `<li><a href="p/${id}/">${ja(jaName(byId[id]))}</a> ${esc(byId[id].read)}</li>`).join('')}</ul>` : ''}
-${lost.length ? `<h3>빠졌어요</h3><p>지난 판에서 두 곳 이상이 답했는데 이번에는 한 곳도 답하지 않았어요. 이름을 확인해 둔 것만 적어요.</p><ul>${lost.map((p) => `<li>${ja(jaName(p))} ${esc(p.read)}. ${esc(p.ko)}</li>`).join('')}</ul>` : ''}
+    ? `<section class="change"><h2>지난번과 달라진 것</h2>
+<p>${day(prevRun.week)}에는 AI ${Object.keys(prevRun.models).length}곳, ${day(run.week)}에는 ${Object.keys(run.models).length}곳에 물었어요.</p>
+<ul class="moves">${fresh.map((id) => `<li><em>NEW!</em><a href="p/${id}/">${ja(jaName(byId[id]))}</a> <span>${esc(byId[id].read)}</span></li>`).join('')}${lost.map((p) => `<li><em class="out">OUT</em><b>${ja(jaName(p))}</b> <span>${esc(p.read)}</span></li>`).join('')}</ul>
+${lost.length ? '<p class="small">OUT은 지난번에 AI 두 곳 이상이 답했는데 이번에는 한 곳도 답하지 않은 상품이에요.</p>' : ''}
 ${odd.length ? `<h3>아직 읽기를 못 붙인 이름</h3><ul>${odd.map((n) => `<li>${ja(n)}</li>`).join('')}</ul>` : ''}</section>`
     : '';
   await write('', page({
@@ -162,7 +161,7 @@ ${aisles('../../', s.id)}
 <section class="shelf open">
 <ul class="row">${s.items.map((p, i) => card(p, '../../', i > 2)).join('\n')}</ul></section>
 <section class="text"><h2>무엇을 물었나</h2>
-${s.ja.filter((q) => run.questions[q]).map((q) => `<p class="q"><a href="../../q/${q}/">${ja(run.questions[q].text)}</a> ${esc(table.questions[q])}</p><p class="small">${full(run.week)} 판, 답한 AI ${run.questions[q].answers.length}곳</p>`).join('\n')}</section>
+${s.ja.filter((q) => run.questions[q]).map((q) => `<p class="q"><a href="../../q/${q}/">${ja(run.questions[q].text)}</a> ${esc(table.questions[q])}</p><p class="small">${full(run.week)}, 답한 AI ${run.questions[q].answers.length}곳</p>`).join('\n')}</section>
 </main>`,
   }));
 }
@@ -175,9 +174,9 @@ for (const q of Object.keys(run.questions)) {
   const { text, answers } = run.questions[q];
   await write(`q/${q}/`, page({
     path: `q/${q}/`, title: `${text} AI ${answers.length}곳의 답`,
-    description: `“${table.questions[q]}”를 일본어로 물었을 때 AI ${answers.length}곳이 저마다 꼽은 일본 상품. ${full(run.week)} 판.`,
+    description: `“${table.questions[q]}”를 일본어로 물었을 때 AI ${answers.length}곳이 저마다 꼽은 일본 상품. ${full(run.week)} 기준.`,
     body: `${crumb('../../', at[0])}<header class="top"><h1 lang="ja">${esc(text)}</h1><p>${esc(table.questions[q])}</p></header>
-<main><section class="text"><p>${full(run.week)} 판에서 AI ${answers.length}곳이 답했어요. ${out(qUrl(q), 'GenRank.com에서 답 전체 보기')}</p>
+<main><section class="text"><p>${full(run.week)}에 AI ${answers.length}곳이 답했어요. 출처: ${out(qUrl(q), 'GenRank.com')}</p>
 <div class="cols">${answers.map((a) => {
       const hit = items.filter((p) => a.names.some((n) => matches(p, n)));
       return `<div><h2>${esc(modelName(a.model))}</h2>${hit.length ? `<ul class="names">${hit.map((p) => `<li><a href="../../p/${p.id}/">${ja(jaName(p))}</a><span>${esc(p.read)}</span></li>`).join('')}</ul>` : '<p>진열한 상품은 답하지 않았어요.</p>'}</div>`;
@@ -190,7 +189,6 @@ for (const s of shelves) {
   const all = table.products.filter((p) => p.shelf === s.id && (p.quote || shown.includes(p.id)));
   for (const p of all) {
     const t = now[p.id];
-    const cite = p.quote?.cite;
     const q = p.quote?.q ?? s.ja[0];
     await write(`p/${p.id}/`, page({
       path: `p/${p.id}/`, title: `${jaName(p)} (${p.read})`,
@@ -201,15 +199,13 @@ for (const s of shelves) {
 <div class="acts">${pick(p)}<button type="button" class="ask">직원에게 보여 주기</button></div>
 ${p.mark ? `<p class="note">포장에서 큰 글자는 로마자예요. <b>${esc(p.mark.join(' ').replace('- ', '-'))}</b> 글자를 찾으세요. 직원에게는 가타카나 이름을 보여 주면 돼요.</p>` : ''}
 ${p.note ? `<p class="note">${mixed(p.note)}</p>` : ''}
-${t.n < MIN ? `<p class="note">이번 판에서는 ${t.n ? '한 곳만 답해서' : '한 곳도 답하지 않아서'} 진열대에서 뺐어요.</p>` : ''}
+${t.n < MIN ? `<p class="note">이번에는 ${t.n ? '한 곳만 답해서' : '한 곳도 답하지 않아서'} 진열대에서 뺐어요.</p>` : ''}
 ${p.img ? `<p class="small">${p.imgNote ? `${esc(p.imgNote)} ` : ''}사진: ${out(p.imgFrom, `${esc(p.maker)} 공식 페이지`)}</p>` : ''}</div>
 <section class="text">
 ${p.quote ? `<h2>한줄평</h2>
 <div class="said"><p class="tr">${mixed(p.quote.ko)}</p>
 <blockquote lang="ja">“${esc(p.quote.ja)}”</blockquote>
-<p class="small">${esc(modelName(p.quote.model))}의 답에서, ${full(p.quote.week)} 판.${cite ? ` 이 답에 달린 링크: ${out(cite, esc(host(cite)))}` : ''}</p></div>` : ''}
-<h2>무엇을 물었나</h2>
-<p class="q"><a href="../../q/${q}/">${ja(run.questions[q]?.text ?? '')}</a> ${esc(table.questions[q])}</p>${jaSource([q])}
+<p class="small">${esc(modelName(p.quote.model))}의 답에서 (${full(p.quote.week)}). 출처: ${out(qUrl(q), 'GenRank.com')}</p></div>` : `<p class="small">출처: ${out(qUrl(q), 'GenRank.com')}</p>`}
 <p class="small">상품 이름은 ${out(p.official, `${esc(p.maker)} 공식 페이지`)}에서 확인했어요(${full(table.officialChecked)}).</p>
 </section></main>`,
     }));

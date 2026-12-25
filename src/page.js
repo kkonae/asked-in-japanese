@@ -23,7 +23,7 @@
     [].forEach.call(document.querySelectorAll('.pick'), function (b) {
       var on = ids.indexOf(b.getAttribute('data-id')) >= 0;
       b.setAttribute('aria-pressed', on);
-      b.textContent = on ? '담았어요' : '담기';
+      b.textContent = on ? '담음' : '담기';
     });
     $('count').textContent = list.length;
     $('bar').hidden = !list.length;
@@ -99,8 +99,10 @@
       kind.style.fontSize = Math.max(18, Math.min(28, Math.floor((window.innerWidth - 40) / x.sub.length))) + 'px';
       box.appendChild(kind);
     }
+    // 일본어 바로 아래에 읽는 소리를 붙인다
+    box.appendChild(el('p', x.read, 'rd'));
     box.appendChild(el('p', 'これはありますか？', 'q', 'ja'));
-    box.appendChild(el('p', x.read + '. “코레와 아리마스카”는 “이거 있나요?”라는 말이에요.', 'me'));
+    box.appendChild(el('p', '코레와 아리마스카? (이거 있나요?)', 'rd'));
     sheet.appendChild(bar);
     sheet.appendChild(box);
     sheet.scrollTop = 0;
