@@ -1,0 +1,13 @@
+{
+  "name": "asked-in-japanese",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "fetch": "node src/genrank.mjs",
+    "build": "node src/build.mjs",
+    "test": "node --test"
+  }
+}

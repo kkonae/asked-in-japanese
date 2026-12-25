@@ -1,0 +1,121 @@
+/* 편의점 진열대를 정면에서 본 모습. 봉지·컵·병은 색면과 글자뿐이고, 가격이 있을 자리에 AI 수가 있다. */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:56px}
+body{margin:0;padding-bottom:84px;background:#dfe6e8;color:#14181a;font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+:lang(ja){font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif}
+a{color:#0b4a8f}
+a:focus-visible,button:focus-visible{outline:3px solid #0b4a8f;outline-offset:2px}
+h1,h2,h3,p,ul,dl,dd,blockquote{margin:0;padding:0}
+ul{list-style:none}
+[hidden]{display:none!important}
+.top,.aisles,.text,.change,footer,.crumb,.one{max-width:1240px;margin:0 auto;padding-left:16px;padding-right:16px}
+.top{padding-top:18px;padding-bottom:12px}
+.top h1{font-size:1.75rem;line-height:1.25;letter-spacing:-.03em;font-weight:900}
+.top p{max-width:38em;margin-top:6px}
+.top b{background:linear-gradient(transparent 58%,#ffd91a 58%)}
+.top .hint{font-size:.875rem;color:#414b50}
+.aisles{position:sticky;top:0;z-index:2;display:flex;overflow-x:auto;background:#14181a;max-width:none;scrollbar-width:none}
+.aisles::-webkit-scrollbar{display:none}
+.aisles a{flex:none;min-width:44px;padding:0 12px;line-height:48px;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+.aisles a[aria-current]{background:#ffd91a;color:#14181a}
+.crumb a{display:inline-block;min-width:44px;line-height:44px;margin-right:14px;font-weight:700}
+
+.shelf{max-width:1240px;margin:0 auto 26px;background:#f8fafa}
+.sign{padding:14px 16px 10px}
+.sign h2{font-size:1.375rem;line-height:1.2;font-weight:900}
+.sign h2 a{display:inline-block;min-width:44px;padding:9px 0;color:inherit;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:#c8102e}
+.asked{font-size:.9375rem}
+.src{padding:0 16px 8px;font-size:.875rem;color:#414b50}
+.src a{display:inline-block;margin-right:10px;line-height:44px}
+.versus div{display:flex;padding:3px 0}
+.versus dt{flex:none;width:7.6em;font-size:.875rem;line-height:1.7;color:#414b50}
+.versus dd{font-weight:700;line-height:1.5}
+.row{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 11px 14px;background:linear-gradient(#59656b 0 5px,#3a4348 5px) 0 184px/100% 14px no-repeat}
+.item{flex:none;display:flex;flex-direction:column;width:148px}
+.item>a{flex:1;display:flex;flex-direction:column;color:inherit;text-decoration:none}
+.pack{--w:122px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;height:172px;margin:12px 5px 0;padding:16px 5px;text-align:center;overflow:hidden;background:var(--bg);color:var(--fg)}
+.pack::before,.pack::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 2px,transparent 2px 5px)}
+.pack::before{top:0}
+.pack::after{bottom:0}
+.big{font-weight:900;line-height:1.12;font-size:20px;font-size:min(46px,calc(var(--w)/var(--n)),calc(122px/var(--l)))}
+.big span{display:block;white-space:nowrap}
+.kana{margin-top:6px;font-size:.8125rem;line-height:1.3;font-weight:700;word-break:normal}
+.sub{margin-top:8px;padding:2px 6px;font-size:.75rem;line-height:1.35;font-weight:700;word-break:normal;background:#fff;color:#14181a}
+.c0{--bg:#c8102e;--fg:#fff}.c1{--bg:#ffd91a;--fg:#14181a}.c2{--bg:#0a5c36;--fg:#fff}.c3{--bg:#fff;--fg:#c8102e;box-shadow:inset 0 0 0 2px #c8102e}.c4{--bg:#123a7c;--fg:#fff}.c5{--bg:#f58220;--fg:#14181a}.c6{--bg:#8fd3e8;--fg:#14181a}
+/* 봉지가 기본이고 컵, 페트병, 캔은 모양을 달리한다 */
+.f-cup{--w:102px;clip-path:polygon(0 0,100% 0,90% 100%,10% 100%);box-shadow:none}
+.f-cup::before{height:12px;background:rgba(255,255,255,.6);border-bottom:3px solid rgba(0,0,0,.3)}
+.f-cup::after,.f-pet::after,.f-can::after{height:6px;background:rgba(0,0,0,.24)}
+.f-cup.c3{--bg:#f4e3c3}
+.f-pet{--w:104px;margin:32px 14px 0;height:152px;border-radius:20px 20px 4px 4px;overflow:visible}
+.f-pet::before{top:-20px;left:50%;right:auto;width:38px;height:22px;margin-left:-19px;border-top:9px solid #14181a;background:var(--bg)}
+.f-pet.c3::before{background:#fff;box-shadow:inset 2px 0 #c8102e,inset -2px 0 #c8102e}
+.f-can{--w:108px;margin:12px 12px 0;border-radius:12px 12px 8px 8px}
+.f-can::before{height:7px;background:#aab4b8}
+.tag{display:flex;flex-direction:column;align-items:flex-start;margin:20px 5px 0;padding:8px;background:#fff;border:1px solid #9aa6ab;border-top:6px solid #ffd91a;font-size:.875rem;line-height:1.45}
+.item .tag{flex:1}
+.tag strong{font-size:1rem;line-height:1.35}
+.tag i{padding:0 6px;font-style:normal;font-weight:700;font-size:.8125rem;background:#c8102e;color:#fff}
+.tag .n{margin-top:auto;padding-top:6px;color:#414b50}
+.tag .n b{font-size:1.375rem;line-height:1;color:#14181a}
+button{font:inherit;font-weight:700;color:inherit;border-radius:0;cursor:pointer}
+.pick,.ask,.acts,#bar{display:none}
+.js .pick,.js .ask{display:block}
+.pick,.ask{min-height:44px;margin:6px 5px 0;border:2px solid #14181a;background:#fff}
+.pick[aria-pressed=true]{background:#14181a;color:#fff}
+.open .row{flex-wrap:wrap;overflow:visible;padding:0 8px 14px;background:none}
+.open .item{width:50%;max-width:200px;margin-bottom:18px}
+.open .item .tag{position:relative}
+.open .item .tag::before{content:"";position:absolute;left:-6px;right:-6px;top:-26px;height:14px;background:linear-gradient(#59656b 0 5px,#3a4348 5px)}
+
+.text{padding-top:6px;padding-bottom:20px}
+.text p{max-width:42em;margin-top:8px}
+.text h2,.change h2{margin-top:26px;font-size:1.1875rem;line-height:1.4;font-weight:900}
+h1:lang(ja),.text a :lang(ja),.asked :lang(ja){word-break:normal}
+.text a,.change a{display:inline-block;max-width:100%;padding:3px 0}
+.names li{display:flex;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-bottom:1px solid #aeb9bd;max-width:42em}
+.names li>span:first-child,.names li>a{min-width:11em;margin-right:12px}
+.names li>span[lang]{font-weight:700}
+.change{padding-top:4px;padding-bottom:16px}
+.change h3{margin-top:14px;font-size:1rem}
+.change li{padding:4px 0}
+.one{display:block;padding-bottom:12px}
+.one h1{margin:0;font-size:1rem}
+.one .pack{--w:270px;height:270px;max-width:420px;margin-left:0;margin-right:0}
+.one .big{font-size:36px;font-size:min(84px,calc(var(--w)/var(--n)),calc(204px/var(--l)))}
+.one .kana{font-size:1.375rem}
+.one .sub{font-size:1.125rem;padding:4px 12px}
+.one.f-cup{--w:220px}
+.one .tag{max-width:420px;margin:12px 0 0;padding:12px 14px;font-size:1rem}
+.one .tag strong{font-size:1.375rem}
+.js .acts{display:flex;max-width:420px;margin-top:4px}
+.acts button{flex:1;margin:6px 0 0;padding:0 8px;min-height:52px}
+.acts .ask{margin-left:8px;flex:2;background:#ffd91a}
+.one .text{padding-left:0;padding-right:0}
+blockquote{max-width:36em;margin-top:10px;padding:12px 14px;background:#fff;border-left:8px solid #ffd91a;font-size:1.125rem;line-height:1.7;word-break:normal}
+.tr{font-weight:700}
+footer{padding-top:18px;padding-bottom:28px;border-top:14px solid #3a4348;max-width:none;font-size:.875rem;color:#2f383c}
+footer p{max-width:46em;margin:0 0 8px}
+
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:8px 12px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:#14181a}
+.js #bar{display:block}
+#bar button{display:block;width:100%;max-width:520px;min-height:52px;margin:0 auto;border:0;background:#ffd91a;color:#14181a}
+#say{position:fixed;left:-9999px}
+#sheet{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;overflow:auto;padding:12px 16px 24px;background:#fff}
+#sheet .bar{display:flex;justify-content:space-between}
+#sheet button{min-height:48px;padding:0 16px;border:2px solid #14181a;background:#fff}
+#sheet .show{display:flex;flex-direction:column;justify-content:center;min-height:62vh;text-align:center}
+#sheet .name{font-weight:900;line-height:1.15}
+#sheet .name span{display:block}
+#sheet .kind{margin-top:10px;font-size:1.75rem;line-height:1.3;font-weight:700;word-break:normal}
+#sheet .q{margin-top:28px;font-size:1.875rem;line-height:1.4;font-weight:700}
+#sheet .me{margin-top:20px;color:#414b50}
+#sheet h2{font-size:1.375rem;margin:14px 0 4px}
+#sheet li{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid #aeb9bd}
+#sheet li p{flex:1;min-width:0}
+#sheet li b{display:block;font-size:1.25rem;line-height:1.35;word-break:normal}
+#sheet li button{flex:none;margin-left:8px;padding:0 10px}
+#sheet li .go{background:#ffd91a}
+@media (min-width:768px){.top h1{font-size:2.5rem}.one .pack{--w:340px}.one .f-cup,.one .f-pet{--w:270px}}
+@media (min-width:1240px){.row{padding-left:16px}.item{width:151px}}
+@media (hover:hover){.item>a:hover strong{text-decoration:underline}}
