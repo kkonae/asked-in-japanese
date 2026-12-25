@@ -56,7 +56,11 @@
     if (memory) sheet.appendChild(el('p', '이 브라우저에는 저장이 안 돼요. 이 페이지를 닫으면 담은 것이 사라져요.'));
     items.forEach(function (x) {
       var li = el('li'), p = el('p');
-      p.appendChild(el('b', x.ja + (x.sub ? ' ' + x.sub : ''), '', 'ja'));
+      var b = el('b', '', '', 'ja');
+      // 빈칸이 없는 이름은 뜻이 끊기는 곳에서 줄이 바뀌게 나눠 적는다
+      (/ /.test(x.ja) ? [x.ja] : String(x.lines || x.ja).split('|')).forEach(function (l) { b.appendChild(el('span', l)); });
+      if (x.sub) b.appendChild(document.createTextNode(' ' + x.sub));
+      p.appendChild(b);
       p.appendChild(el('span', x.read));
       li.appendChild(p);
       var go = button('보여 주기', function () { show(x, true); }, 'go');
@@ -90,7 +94,11 @@
     lines.forEach(function (l) { name.appendChild(el('span', l)); });
     name.style.fontSize = Math.floor(Math.min((window.innerWidth - 40) / Math.max(n, 2.4), window.innerHeight * (x.img ? 0.2 : 0.45) / lines.length)) + 'px';
     box.appendChild(name);
-    if (x.sub) box.appendChild(el('p', x.sub, 'kind', 'ja'));
+    if (x.sub) {
+      var kind = el('p', x.sub, 'kind', 'ja');
+      kind.style.fontSize = Math.max(18, Math.min(28, Math.floor((window.innerWidth - 40) / x.sub.length))) + 'px';
+      box.appendChild(kind);
+    }
     box.appendChild(el('p', 'これはありますか？', 'q', 'ja'));
     box.appendChild(el('p', x.read + '. “코레와 아리마스카”는 “이거 있나요?”라는 말이에요.', 'me'));
     sheet.appendChild(bar);
