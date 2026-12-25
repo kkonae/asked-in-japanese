@@ -204,14 +204,12 @@ ${p.note ? `<p class="note">${mixed(p.note)}</p>` : ''}
 ${t.n < MIN ? `<p class="note">이번 판에서는 ${t.n ? '한 곳만 답해서' : '한 곳도 답하지 않아서'} 진열대에서 뺐어요.</p>` : ''}
 ${p.img ? `<p class="small">${p.imgNote ? `${esc(p.imgNote)} ` : ''}사진: ${out(p.imgFrom, `${esc(p.maker)} 공식 페이지`)}</p>` : ''}</div>
 <section class="text">
-${p.quote ? `<h2>AI가 한 말</h2>
-<div class="said"><blockquote lang="ja">“${esc(p.quote.ja)}”</blockquote>
-<p class="tr">${mixed(p.quote.ko)}</p>
-<p class="small">${esc(modelName(p.quote.model))}, ${full(p.quote.week)} 판. ${cite ? `이 답에 달린 링크: ${out(cite, esc(host(cite)))}` : '이 답에 달린 링크에서는 이 상품 이름을 찾지 못했어요.'}</p></div>` : ''}
+${p.quote ? `<h2>한줄평</h2>
+<div class="said"><p class="tr">${mixed(p.quote.ko)}</p>
+<blockquote lang="ja">“${esc(p.quote.ja)}”</blockquote>
+<p class="small">${esc(modelName(p.quote.model))}의 답에서, ${full(p.quote.week)} 판.${cite ? ` 이 답에 달린 링크: ${out(cite, esc(host(cite)))}` : ''}</p></div>` : ''}
 <h2>무엇을 물었나</h2>
 <p class="q"><a href="../../q/${q}/">${ja(run.questions[q]?.text ?? '')}</a> ${esc(table.questions[q])}</p>${jaSource([q])}
-${t.n ? `<h2>AI마다 적은 이름</h2>
-<ul class="names">${Object.entries(t.by).map(([m, names]) => `<li><span>${esc(modelName(m))}</span><span>${names.map(ja).join('<br>')}</span></li>`).join('')}</ul>` : ''}
 <p class="small">상품 이름은 ${out(p.official, `${esc(p.maker)} 공식 페이지`)}에서 확인했어요(${full(table.officialChecked)}).</p>
 </section></main>`,
     }));

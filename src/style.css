@@ -2,7 +2,8 @@
    색: 먹, 흰색, 선반의 회색. 노랑은 머리와 누를 곳, 빨강은 숫자와 새로 들어온 것에만 쓴다. 빨간 글자는 흰 바탕에만 둔다. */
 :root{--ink:#14181a;--soft:#4a555a;--line:#b9c3c7;--rail:#5b676c;--floor:#eef1f2;--pop:#ffd91a;--red:#c8102e;--gap:16px;--stage:146px}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:56px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:56px;-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:break-word}
 :lang(ja){font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo","Noto Sans CJK JP","Noto Sans JP",sans-serif}
 a{color:inherit;text-underline-offset:3px}
@@ -46,11 +47,11 @@ button{font:inherit;font-weight:700;color:inherit;border:2px solid var(--ink);bo
 .shelf{padding-top:10px;padding-bottom:20px}
 .sign h2{margin-bottom:3px;font-size:1.5rem;line-height:44px;letter-spacing:-.03em;font-weight:900}
 .sign h2 a{display:inline-block;min-width:44px;text-decoration-thickness:4px;text-decoration-color:var(--red);text-underline-offset:6px}
-.row{position:relative;display:flex;margin:0 calc(var(--gap)*-1);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.row{position:relative;display:flex;margin:0 calc(var(--gap)*-1);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-scroll-snap-type:x proximity;scroll-snap-type:x proximity;scroll-padding-left:calc(var(--gap) - var(--g,6px))}
 .row::-webkit-scrollbar{display:none}
-.item{--g:6px;--b:4px;position:relative;flex:none;display:flex;width:184px;padding:0 var(--g) var(--b);background:linear-gradient(#8a969b 0 2px,var(--rail) 2px) 0 var(--stage)/100% 10px no-repeat}
-.sign+.row>.item:first-child{width:calc(178px + var(--gap));padding-left:var(--gap)}
-.item:last-child{width:calc(178px + var(--gap));padding-right:var(--gap)}
+.item{--g:6px;--b:4px;position:relative;flex:none;display:flex;width:44vw;min-width:150px;max-width:184px;padding:0 var(--g) var(--b);scroll-snap-align:start;background:linear-gradient(#8a969b 0 2px,var(--rail) 2px) 0 var(--stage)/100% 10px no-repeat}
+.sign+.row>.item:first-child{width:calc(44vw - 6px + var(--gap));min-width:calc(144px + var(--gap));max-width:calc(178px + var(--gap));padding-left:var(--gap)}
+.item:last-child{width:calc(44vw - 6px + var(--gap));min-width:calc(144px + var(--gap));max-width:calc(178px + var(--gap));padding-right:var(--gap)}
 .item>a{flex:1;min-width:0;display:flex;flex-direction:column;text-decoration:none}
 .pack{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;text-align:center;background:var(--bg);color:var(--fg)}
 .pack img{display:none}
@@ -59,7 +60,7 @@ button{font:inherit;font-weight:700;color:inherit;border:2px solid var(--ink);bo
 .photo img{display:block;flex:none;width:auto;height:auto;max-width:100%;max-height:100%}
 .tag{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:12px 10px 10px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;line-height:1.4}
 .item .tag{flex:1;margin-top:10px}
-.tag strong{font-size:1.25rem;line-height:1.2;font-weight:900}
+.tag strong{font-size:1.1875rem;line-height:1.2;font-weight:900}
 .tag strong span,.tag h1 span{display:inline-block}
 .tag small{display:inline-block;font-size:.75rem;line-height:1.3;font-weight:700;word-break:normal}
 .tag .read{margin-top:6px;font-size:.84375rem;letter-spacing:-.06em}
@@ -77,7 +78,7 @@ button{font:inherit;font-weight:700;color:inherit;border:2px solid var(--ink);bo
 .pick[aria-pressed=true]{background:var(--ink);color:#fff}
 .open{padding-top:14px}
 .open .row{flex-wrap:wrap;overflow:hidden;margin:0 -5px}
-.open .item{--g:5px;--b:18px;width:50%;padding:0 var(--g) var(--b)}
+.open .item{--g:5px;--b:18px;width:50%;min-width:0;max-width:none;padding:0 var(--g) var(--b)}
 .open .item .pick{right:calc(var(--g) + 11px)}
 
 /* 사진이 없을 때 세우는 포장. 봉지가 기본이고 컵, 페트병, 캔은 모양을 달리한다. 크기는 글자 크기를 따른다. */
@@ -140,9 +141,9 @@ h1:lang(ja),a :lang(ja),.q :lang(ja){word-break:normal}
 .note{margin-top:12px;padding:10px 14px;border:2px solid var(--red);border-radius:8px;font-size:.9375rem;line-height:1.55}
 .stand .small{margin-top:10px}
 .one .text{padding-left:0;padding-right:0}
-.said{margin-top:8px;padding:2px 0 2px 14px;border-left:6px solid var(--pop)}
-blockquote{font-size:.9375rem;font-weight:500;line-height:1.7;color:var(--soft);word-break:normal}
-.said .tr{margin-top:6px;font-size:1.125rem;line-height:1.55;font-weight:700}
+.said{margin-top:8px;padding:14px 16px;background:var(--floor);border-radius:10px}
+blockquote{margin-top:8px;font-size:.875rem;line-height:1.65;color:var(--soft);word-break:normal}
+.said .tr{margin-top:0;font-size:1.125rem;line-height:1.5;font-weight:700}
 .said .small{margin-top:8px}
 .one .text>.small{margin-top:20px}
 
@@ -160,7 +161,7 @@ footer p{max-width:50em;margin:0 0 8px}
 #sheet>*{max-width:640px;margin-left:auto;margin-right:auto}
 #sheet .bar{display:flex;align-items:center;justify-content:space-between}
 #sheet button{min-height:48px;padding:0 16px}
-#sheet .show{display:flex;flex-direction:column;justify-content:center;max-width:none;min-height:calc(100vh - 110px);text-align:center}
+#sheet .show{display:flex;flex-direction:column;justify-content:center;max-width:none;min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px);text-align:center}
 #sheet .im{display:flex;align-items:center;justify-content:center;flex:none;height:34vh;margin-bottom:16px}
 #sheet .im img{display:block;width:auto;height:auto;max-width:100%;max-height:34vh}
 #sheet .name{font-weight:900;line-height:1.15}
@@ -185,7 +186,8 @@ footer p{max-width:50em;margin:0 0 8px}
 .hero .hint{font-size:1rem}
 .shelf{padding-top:16px;padding-bottom:32px}
 .row,.open .row{flex-wrap:wrap;overflow:hidden;margin:0 -8px}
-.item,.open .item,.sign+.row>.item:first-child,.item:last-child{--g:8px;--b:24px;width:25%;padding:0 var(--g) var(--b)}
+.item,.open .item,.sign+.row>.item:first-child,.item:last-child{--g:8px;--b:24px;width:25%;min-width:0;max-width:none;padding:0 var(--g) var(--b)}
+.tag strong{font-size:1.25rem}
 .item .tag{padding:14px 14px 10px}
 .item .pick,.item:last-child .pick,.open .item .pick{right:calc(var(--g) + 15px)}
 .item:last-child::after{content:"";position:absolute;left:100%;top:var(--stage);width:1200px;height:10px;background:linear-gradient(#8a969b 0 2px,var(--rail) 2px)}
@@ -205,7 +207,6 @@ footer p{max-width:50em;margin:0 0 8px}
 .hero h1{font-size:3.5rem;line-height:1.1}
 .item,.open .item,.sign+.row>.item:first-child,.item:last-child{width:16.666%}
 .one{padding-top:8px}
-.one .names li>:first-child{width:13em}
 }
 @media (hover:hover){.item>a:hover .read{text-decoration:underline}button:hover{box-shadow:inset 0 0 0 1px var(--ink)}}
 @media (prefers-reduced-motion:no-preference){button{transition:transform .08s}button:active{transform:translateY(2px)}}
