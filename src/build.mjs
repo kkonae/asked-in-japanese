@@ -143,22 +143,8 @@ await cp(new URL('docs/og.png', ROOT), new URL('og.png', OUT)).catch(() => conso
 const crumb = (root, s) => `<nav class="crumb"><div><a href="${root}">${NAME}</a>${s ? ` <a href="${root}shelf/${s.id}/">${esc(s.name)}</a>` : ''}</div></nav>`;
 const aisles = (root, on) => `<nav class="aisles" aria-label="진열 칸"><div>${shelves.map((s) => `<a href="${root === '' ? `#${s.id}` : `${root}shelf/${s.id}/`}"${s.id === on ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`).join('')}</div></nav>`;
 
-// 첫 화면 머리의 손글씨 가격표 두 장
-function pop({ s, mine, theirs }) {
-  const lines = mine.lines ?? [mine.ja];
-  return `<div class="pop"><p class="ask-it">맛있는 ${esc(s.name)}, AI한테 물어봤어요.</p>
-<p class="mine"><span>한국어로 물으면</span> <b style="--n:${Math.max(3, width(theirs.name)).toFixed(1)}">${esc(theirs.name)}</b></p>
-<p class="theirs"><span>일본어로 물으면</span> ${mine.img ? `<img src="${mine.img.src}" width="${mine.img.w}" height="${mine.img.h}" alt="" onerror="this.parentNode.removeChild(this)">` : ''}<b lang="ja" style="--n:${Math.max(3, ...lines.map(width)).toFixed(1)};--l:${Math.max(2, lines.length)}">${lines.map((l) => `<span>${esc(l)}</span>`).join('')}</b></p></div>`;
-}
-
 // 첫 화면
 {
-  // 양쪽에 겹치지 않는 이름을 하나씩 뽑는다
-  const lead = shelves.filter(hasKo).map((s) => ({
-    s,
-    mine: s.items.find((p) => !inKorean(p, ko.questions[s.ko])),
-    theirs: koNames(s, 9).find((k) => !s.items.some((p) => p.koWords?.some((w) => norm(k.name).includes(norm(w))))),
-  })).find((x) => x.mine && x.theirs);
   const lost = gone.map((id) => byId[id]);
   const odd = unknown(run, table);
   const change = prev
@@ -172,8 +158,7 @@ ${odd.length ? `<h3>아직 읽기를 못 붙인 이름</h3><ul>${odd.map((n) => 
     path: '', title: `일본어로 물었을 때 AI가 답한 과자와 음료 ${shown.length}개`,
     description: `일본어로 물었을 때 AI가 답한 과자, 빵, 아이스크림, 라면, 음료 ${shown.length}개를 포장지에 적힌 일본어 글자로 보고 찾으세요. 한글 읽기와 풀이가 붙어 있어요.`,
     body: `<header class="hero"><div><h1>${NAME.replace('뭐 사지', '<span>뭐 사지</span>')}</h1>
-${lead ? pop(lead) : ''}
-<p class="hint">아래 ${shown.length}개는 일본어로 물었을 때 AI가 답한 거예요. 진열대에서 같은 글자를 찾아보세요.</p></div></header>
+<p class="hint">일본어로 물었을 때 AI가 답한 ${shown.length}개예요. 진열대에서 같은 포장을 찾아보세요.</p></div></header>
 ${aisles('')}
 <main>
 ${shelves.map((s, n) => `<section class="shelf" id="${s.id}"><div class="sign"><h2><a href="shelf/${s.id}/">${esc(s.name)}</a></h2>${versus(s)}</div>
