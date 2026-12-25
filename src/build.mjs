@@ -49,19 +49,23 @@ const js = (await read('src/page.js')).replace(/<\//g, '<\\/');
 // 글자 수에 맞춘 크기. 로마자는 가나보다 좁다.
 const width = (line) => [...line].reduce((n, c) => n + (/[A-Z]/.test(c) ? 0.8 : /[ -~]/.test(c) ? 0.55 : 1), 0);
 const COLORS = 7;
-// 옆 상품과 색이 겹치지 않게 칸 안의 차례로 정한다.
-function pack(p) {
+// 사진이 있으면 흰 판 위에 사진과 이름을, 없거나 받지 못하면 색면과 큰 글자를 보인다.
+// 색은 옆 상품과 겹치지 않게 칸 안의 차례로 정한다.
+function pack(p, root, lazy) {
   const at = table.shelves.findIndex((s) => s.id === p.shelf);
   const i = at * 2 + Math.max(0, shelves.find((s) => s.id === p.shelf).items.indexOf(p));
-  const lines = p.mark ?? p.lines ?? [p.ja];
+  const mark = !p.img && p.mark; // 사진에는 로마자가 보이니 아래에는 일본어 이름을 크게 적는다
+  const lines = mark || (p.lines ?? [p.ja]);
+  const drawn = `pack f-${p.form ?? table.shelves[at].form} c${i % COLORS}`;
+  const photo = p.img ? `<span class="im"><img src="${root}${p.img.src}" width="${p.img.w}" height="${p.img.h}"${lazy ? ' loading="lazy"' : ''} alt="${esc(jaName(p))} 포장" onerror="this.parentNode.parentNode.className='${drawn}'"></span>` : '';
   const n = Math.max(2.2, ...lines.map(width));
-  return `<span class="pack f-${p.form ?? table.shelves[at].form} c${i % COLORS}" lang="ja"><span class="big" style="--n:${n.toFixed(1)};--l:${lines.length + (p.sub ? 0.8 : 0) + (p.mark ? 0.7 : 0)}">${lines.map((l) => `<span>${esc(l)}</span>`).join(' ')}</span>${p.mark ? ` <span class="kana">${esc(p.ja)}</span>` : ''}${p.sub ? ` <span class="sub">${esc(p.sub)}</span>` : ''}</span>`;
+  return `<span class="${p.img ? 'pack photo' : drawn}" lang="ja">${photo}<span class="big" style="--n:${n.toFixed(1)};--l:${lines.length + (p.sub ? 0.8 : 0) + (mark ? 0.7 : 0)}">${lines.map((l) => `<span>${esc(l)}</span>`).join(' ')}</span>${mark ? ` <span class="kana">${esc(p.ja)}</span>` : ''}${p.sub ? ` <span class="sub">${esc(p.sub)}</span>` : ''}</span>`;
 }
 const pick = (p) =>
-  `<button type="button" class="pick" data-id="${p.id}" data-ja="${esc(p.ja)}" data-lines="${esc((p.lines ?? [p.ja]).join('|'))}" data-sub="${esc(p.sub ?? '')}" data-read="${esc(p.read)}" data-ko="${esc(p.ko)}" aria-pressed="false" aria-label="${esc(p.read)} 담기">담기</button>`;
+  `<button type="button" class="pick" data-id="${p.id}" data-ja="${esc(p.ja)}" data-lines="${esc((p.lines ?? [p.ja]).join('|'))}" data-sub="${esc(p.sub ?? '')}" data-read="${esc(p.read)}" data-ko="${esc(p.ko)}"${p.img ? ` data-img="${p.img.src}"` : ''} aria-pressed="false" aria-label="${esc(p.read)} 담기">담기</button>`;
 const count = (id) => `AI ${now[id].of}곳 중 <b>${now[id].n}곳</b>`;
-const card = (p, root) => `<li class="item">
-<a href="${root}p/${p.id}/">${pack(p)}<span class="tag">${fresh.includes(p.id) ? '<i>이번 판에 새로</i>' : ''}<strong>${esc(p.read)}</strong><span>${esc(p.ko)}</span><span class="n">${count(p.id)}</span></span></a>
+const card = (p, root, lazy = true) => `<li class="item">
+<a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<i>이번 판에 새로</i>' : ''}<strong>${esc(p.read)}</strong><span>${esc(p.ko)}</span><span class="n">${count(p.id)}</span></span></a>
 ${pick(p)}</li>`;
 
 const koNames = (s, max = 3) => koTop(ko.questions[s.ko], table, max);
@@ -78,7 +82,7 @@ function koreanInJapanese(s) {
     .filter((x) => x.n && hasKo(s) && koNames(s, 99).some((k) => norm(k.name).includes(norm(x.name)) || norm(x.name).includes(norm(k.name))));
 }
 
-function page({ path, title, description, body, root }) {
+function page({ path, title, description, body }) {
   const url = new URL(path, SITE).href;
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -107,7 +111,7 @@ ${body}
 <p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a></p>
 </footer>
 <div id="bar" hidden><button type="button" id="open">담은 것 <b id="count">0</b>개 · 직원에게 보여 주기</button></div>
-<div id="sheet" role="dialog" aria-modal="true" aria-label="담은 것" tabindex="-1" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="담은 것" tabindex="-1" data-root="${path && '../../'}" hidden></div>
 <p id="say" role="status"></p>
 <script>${js}</script>
 </body>
@@ -125,6 +129,7 @@ async function write(path, html) {
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
+await cp(new URL('img/', ROOT), new URL('img/', OUT), { recursive: true });
 await cp(new URL('docs/og.png', ROOT), new URL('og.png', OUT)).catch(() => console.log('docs/og.png가 없어 og 그림 없이 만듭니다'));
 
 const crumb = (root, s) => `<nav class="crumb"><a href="${root}">${NAME}</a>${s ? ` <a href="${root}shelf/${s.id}/">${esc(s.name)}</a>` : ''}</nav>`;
@@ -148,15 +153,15 @@ ${lost.length ? `<h3>빠졌어요</h3><p>지난 판에서 두 곳 이상이 답�
 ${odd.length ? `<h3>아직 읽기를 못 붙인 이름</h3><ul>${odd.map((n) => `<li>${ja(n)}</li>`).join('')}</ul>` : ''}</section>`
     : '';
   await write('', page({
-    path: '', root: '', title: `${NAME}: 일본 편의점에서 글자로 찾는 과자와 음료`,
+    path: '', title: `${NAME}: 일본 편의점에서 글자로 찾는 과자와 음료`,
     description: `일본어로 물었을 때 AI가 답한 과자, 빵, 아이스크림, 라면, 음료 ${shown.length}개를 포장지에 적힌 일본어 글자로 보고 찾으세요. 한글 읽기와 풀이가 붙어 있어요.`,
     body: `<header class="top"><h1>${NAME}</h1>
 <p>${lead ? `맛있는 ${esc(lead.s.name)}, 한국어로 물으면 AI는 <b>${esc(lead.theirs.name)}</b>, 일본어로 물으면 <b lang="ja">${esc(lead.mine.ja)}</b>. ` : ''}일본 편의점 진열대 앞에서 같은 글자를 찾으세요.</p>
-<p class="hint">색과 모양은 꾸민 거라 실제 포장과 달라요. 글자를 보세요. 큰 숫자는 그 상품을 답한 AI 수예요.</p></header>
+<p class="hint">포장 사진은 제조사 공식 페이지에서 가져왔고, 포장은 바뀔 수 있어요. ${shelves.some((s) => s.items.some((p) => !p.img)) ? '사진이 없는 상품은 글자로 꾸몄어요. ' : ''}큰 숫자는 그 상품을 답한 AI 수예요.</p></header>
 ${aisles('')}
 <main>
-${shelves.map((s) => `<section class="shelf" id="${s.id}"><div class="sign"><h2><a href="shelf/${s.id}/">${esc(s.name)}</a></h2>${versus(s) || `<p class="asked">${ja(run.questions[s.ja[0]]?.text ?? '')} ${esc(table.questions[s.ja[0]])}</p>`}</div>
-<ul class="row">${s.items.map((p) => card(p, '')).join('\n')}</ul>
+${shelves.map((s, n) => `<section class="shelf" id="${s.id}"><div class="sign"><h2><a href="shelf/${s.id}/">${esc(s.name)}</a></h2>${versus(s) || `<p class="asked">${ja(run.questions[s.ja[0]]?.text ?? '')} ${esc(table.questions[s.ja[0]])}</p>`}</div>
+<ul class="row">${s.items.map((p, i) => card(p, '', n > 0 || i > 2)).join('\n')}</ul>
 <p class="src">GenRank.com에서 답 보기: ${s.ja.filter((q) => run.questions[q]).map((q, i, all) => out(qUrl(q), `일본어${all.length > 1 ? ` ${i + 1}` : ''}(${day(run.week)} 판)`)).join(' ')}${hasKo(s) ? ` ${out(qUrl(s.ko), `한국어(${day(ko.week)} 주)`)}` : ''}</p></section>`).join('\n')}
 ${change}
 </main>`,
@@ -174,7 +179,7 @@ for (const s of shelves) {
 ${aisles('../../', s.id)}
 <main>
 <section class="shelf open"><div class="sign">${versus(s)}</div>
-<ul class="row">${s.items.map((p) => card(p, '../../')).join('\n')}</ul></section>
+<ul class="row">${s.items.map((p, i) => card(p, '../../', i > 2)).join('\n')}</ul></section>
 <section class="text"><h2>무엇을 물었나</h2>
 ${hasKo(s) ? `<p>한국어: ${esc(ko.questions[s.ko].text)} (${full(ko.week)} 주, 답한 AI ${ko.questions[s.ko].answers.length}곳) ${out(qUrl(s.ko), 'GenRank.com에서 답 보기')}</p>
 <p>여러 AI가 꼽은 것: ${koNames(s, 8).map((x) => `${esc(x.name)} ${x.n}곳`).join(', ')}</p>` : '<p>같은 뜻으로 물은 한국어 질문은 없어요.</p>'}
@@ -215,10 +220,11 @@ for (const s of shelves) {
       path: `p/${p.id}/`, title: `${jaName(p)} (${p.read}) 일본에서 찾기`,
       description: `${jaName(p)}, ${p.read}. ${p.ko}. ${p.maker}. 일본어로 물었을 때 AI ${t.of}곳 중 ${t.n}곳이 답했어요.`,
       body: `${crumb('../../', s)}<main class="one">
-<h1>${pack(p)}</h1>
+<h1>${pack(p, '../../')}</h1>
 <div class="tag"><strong>${esc(p.read)}</strong><span>${esc(p.ko)}</span><span>${esc(p.maker)}</span><span class="n">${count(p.id)}</span></div>
 <div class="acts">${pick(p)}<button type="button" class="ask">직원에게 보여 주기</button></div>
 <section class="text">
+${p.img ? `<p>사진: ${out(p.imgFrom, `${esc(p.maker)} 공식 페이지`)}${p.imgNote ? ` ${esc(p.imgNote)}` : ''}</p>` : ''}
 ${p.mark ? `<p>포장에서 큰 글자는 로마자예요. <b>${esc(p.mark.join(' ').replace('- ', '-'))}</b> 글자를 찾으세요. 직원에게는 가타카나 이름을 보여 주면 돼요.</p>` : ''}
 ${p.note ? `<p>${mixed(p.note)}</p>` : ''}
 ${t.n < MIN ? `<p>이번 판에서는 ${t.n ? '한 곳만 답해서' : '한 곳도 답하지 않아서'} 진열대에서 뺐어요.</p>` : ''}

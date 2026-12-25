@@ -90,6 +90,17 @@ test('products.json: 빠진 칸이 없고, 이름 하나가 두 상품에 들어
   }
 });
 
+// JPEG의 SOF 조각에 적힌 [너비, 높이]
+function jpegSize(b) {
+  for (let i = 2; i < b.length; i += 2 + b.readUInt16BE(i + 2)) if (b[i + 1] >= 0xc0 && b[i + 1] <= 0xc2) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+}
+test('포장 사진: 파일이 있고, 적힌 크기가 맞고, 받은 공식 페이지가 적혀 있다', async () => {
+  for (const p of table.products.filter((p) => p.img)) {
+    assert.deepEqual(jpegSize(await readFile(new URL(p.img.src, import.meta.url))), [p.img.w, p.img.h], p.id);
+    assert.match(p.imgFrom ?? '', /^https:/, p.id);
+  }
+});
+
 test('인용한 AI가 그 판에서 그 상품을 실제로 답했다', async () => {
   for (const p of table.products.filter((p) => p.quote && jaFiles.includes(`${p.quote.week}.json`))) {
     const { questions } = await json(`data/ja/${p.quote.week}.json`);

@@ -1,4 +1,4 @@
-// 담기와 직원에게 보여 주기. 화면을 새로 받지 않고 이 쪽 안에서 모두 끝나 연결이 끊겨도 된다.
+// 담기와 직원에게 보여 주기. 화면을 새로 받지 않고 이 쪽 안에서 모두 끝나 연결이 끊겨도 된다. 사진만 못 받으면 빠진다.
 (function () {
   var KEY = 'asked-in-japanese';
   var memory = null; // 저장소를 못 쓰는 브라우저에서는 이 쪽을 닫을 때까지만 담아 둔다
@@ -30,7 +30,7 @@
   }
   function item(b) {
     var d = b.dataset;
-    return { id: d.id, ja: d.ja, lines: d.lines, sub: d.sub, read: d.read, ko: d.ko };
+    return { id: d.id, ja: d.ja, lines: d.lines, sub: d.sub, read: d.read, ko: d.ko, img: d.img };
   }
   function el(tag, text, cls, lang) {
     var e = document.createElement(tag);
@@ -77,10 +77,18 @@
     bar.appendChild(button('닫기', close));
     var box = el('div', '', 'show'), name = el('p', '', 'name', 'ja');
     var lines = String(x.lines || x.ja).split('|');
+    if (x.img) {
+      var im = el('p', '', 'im'), pic = el('img');
+      pic.alt = x.ja + ' 포장';
+      pic.onerror = function () { box.removeChild(im); };
+      pic.src = sheet.getAttribute('data-root') + x.img;
+      im.appendChild(pic);
+      box.appendChild(im);
+    }
     // 로마자는 가나보다 좁다
     var n = Math.max.apply(null, lines.map(function (l) { return l.replace(/[ -~]/g, '').length + l.replace(/[^ -~]/g, '').length * 0.75; }));
     lines.forEach(function (l) { name.appendChild(el('span', l)); });
-    name.style.fontSize = Math.floor(Math.min((window.innerWidth - 40) / Math.max(n, 2.4), window.innerHeight * 0.45 / lines.length)) + 'px';
+    name.style.fontSize = Math.floor(Math.min((window.innerWidth - 40) / Math.max(n, 2.4), window.innerHeight * (x.img ? 0.2 : 0.45) / lines.length)) + 'px';
     box.appendChild(name);
     if (x.sub) box.appendChild(el('p', x.sub, 'kind', 'ja'));
     box.appendChild(el('p', 'これはありますか？', 'q', 'ja'));
