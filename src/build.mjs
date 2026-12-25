@@ -67,7 +67,7 @@ const name = (p) => `${(p.lines ?? [p.ja]).map((l, i, all) => `<span>${esc(l)}</
 const isStore = (p) => /패밀리마트|세븐일레븐|로손/.test(p.maker);
 const kinds = (p) => [fresh.includes(p.id) && 'new', found.all.includes(p.id) && 'all', isStore(p) && 'store'].filter(Boolean).join(' ');
 const card = (p, root, lazy = true) => `<li class="item" data-kind="${kinds(p)}">
-<a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<em>NEW!</em>' : ''}<strong lang="ja">${name(p)}</strong><b class="read">${esc(p.read)}</b><span class="ko">${esc(p.ko)}</span><span class="wk">${week(run.week)} 답</span>${count(p.id)}</span></a>
+<a href="${root}p/${p.id}/">${pack(p, root, lazy)}<span class="tag">${fresh.includes(p.id) ? '<em>NEW!</em>' : ''}<strong lang="ja">${name(p)}</strong><b class="read">${esc(p.read)}</b><span class="ko">${esc(p.ko)}</span><span class="wk">${week(run.week)}</span>${count(p.id)}</span></a>
 ${pick(p)}</li>`;
 
 const jaSource = (qs) => {
