@@ -71,7 +71,7 @@
       var b = el('b', '', '', 'ja');
       // 빈칸이 없는 이름은 뜻이 끊기는 곳에서 줄이 바뀌게 나눠 적는다
       (/ /.test(x.ja) ? [x.ja] : String(x.lines || x.ja).split('|')).forEach(function (l) { b.appendChild(el('span', l)); });
-      if (x.sub) b.appendChild(document.createTextNode(' ' + x.sub));
+      if (x.sub) { b.appendChild(document.createTextNode(' ')); b.appendChild(el('small', x.sub)); }
       p.appendChild(b);
       p.appendChild(el('span', x.read));
       li.appendChild(p);
@@ -217,7 +217,7 @@
     };
     var pickBy = function () {
       draw();
-      var top = $('shelves').offsetTop - 46; // 붙어 있는 칸 줄의 높이
+      var top = $('shelves').offsetTop - 58; // 붙어 있는 칸 줄의 높이 46에 틈 12
       if (window.pageYOffset > top) window.scrollTo(0, top);
     };
     tabs.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); tab = a; pickBy(); }); });
